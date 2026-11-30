@@ -388,9 +388,7 @@ What the rows mean:
   (100 seats), they give 7, and those three need a race test.
 - **The scan's 10 of 10 is the weakest number here.** The same person wrote the planted races and the
   scan's rules, and its zero false alarms are just as fitted. The real apps above are the fairer test of
-  the sweep. For the scan, the fairer test is Mastodon: it lists 127 suspects there, and read one by
-  one, 7 are real, 48 are prevented somewhere the scan doesn't look (a unique index, a lock in the
-  caller), and the rest are harmless or misread
+  the sweep. For the scan it is Mastodon: of the 127 suspects it lists there, 7 are real
   ([the numbers](bench/results.md#6-the-scan-on-a-real-app-mastodons-127-suspects-read-one-by-one)).
 - **SQLite:** the sweep finds 8 (5 with room to spare), and that's correct. Rails 8 lets only one SQLite
   write transaction run at a time, so the two races that depend on a uniqueness validation (newsletter,

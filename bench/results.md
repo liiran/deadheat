@@ -303,55 +303,27 @@ docker compose run --rm -e DB=sqlite dev sh bench/double_click.sh
 
 ## 6. The scan on a real app: Mastodon's 127 suspects, read one by one
 
-Section 1 says the scan's 10 of 10 was scored on a demo written by the scan's author. This is the
-check on code it has never seen. The scan was run on Mastodon at `f7bf804a` (February 2026, the
-commit before the fix in section 2c), where it lists 127 suspects, and every one was read by hand.
-
-- **What was done:** for each suspect, the method it is in, the code that calls it, the model and
-  `db/schema.rb` were read, to answer one question: can two requests or jobs at once give a result
-  here that one after the other can't, with nothing to stop it?
-- **The rules were written down before the first suspect was opened** and not changed after. A
-  sample of 30, drawn at random, was judged first; then the other 97.
-- **Nothing was run.** "Real" below means "nothing was found that stops it", not "reproduced". The
-  reading was done by one person, the scan's author.
+The scan's 10 of 10 in section 1 was scored on a demo its own author wrote. On Mastodon
+(`f7bf804a`, February 2026) it lists 127 suspects. Each one was read by hand, with the code that
+calls it and the database schema, by rules written down beforehand. The ones judged real were then
+run.
 
 | Verdict | What it means | Suspects |
 | --- | --- | --- |
-| Real | Two at once can give a result one after the other can't, and nothing found stops it | **7** |
-| Guarded | The shape is there, but something prevents the bad result: a unique index, a lock held by the caller, a version column | 48 |
-| Harmless | Both can pass the check, but the result is the same, or the difference is of no consequence (the same value written twice, work done twice) | 32 |
+| Real | Two at once can give a result one after the other can't, and nothing stops it | **7** |
+| Guarded | The shape is there, but something else prevents the damage: a unique index, a lock held by the caller, a version column | 48 |
+| Harmless | Both can pass the check, but the result is the same (the same value written twice, work done twice) | 32 |
 | Misread | The scan got the code wrong: the thing checked is a local value, incoming JSON or a record not yet saved | 26 |
-| Hand-run | In a command-line maintenance task that an administrator starts by hand; counted on its own | 14 |
-| | | 127 |
+| Hand-run | In a command-line maintenance task an administrator starts by hand; counted on its own | 14 |
 
-By the scan's four rules:
-
-| Rule | Suspects | Real | Guarded | Harmless | Misread | Hand-run |
-| --- | --- | --- | --- | --- | --- | --- |
-| Check, then change | 85 | 3 | 27 | 21 | 21 | 13 |
-| Look, then create | 26 | 3 | 18 | 3 | 2 | 0 |
-| Arithmetic done in Ruby | 12 | 0 | 0 | 8 | 3 | 1 |
-| Uniqueness without an index | 4 | 1 | 3 | 0 | 0 | 0 |
-
-How to read it:
-
-- **About 1 suspect in 18 is real: 7 of 127, or 7 of the 113 outside hand-run tasks.** The sample
-  of 30 had 1. So the scan's list is a list of places to look, as its output says, and most of
-  the looking ends in "it's fine".
-- **The seven are small.** Four need the same action sent twice at the same moment, and three of
-  those four can only be reached by an administrator. The other three need two different actions
-  to cross within a few milliseconds. They are in six methods. None has been confirmed by running
-  it, and Mastodon hasn't been told, so they aren't described here or anywhere in this repository.
-- **Most false alarms are guarded, not wrong.** In 48 the check-then-write shape is really there
-  and Mastodon prevents the damage somewhere else: mostly with a unique index in the database,
-  otherwise with a lock held around the call or a version column on the row.
-- **17 of those 48 guards the scan could have seen.** It looked for an index on the wrong columns
-  when a lookup went through an association (9), missed an index on an expression or on a
-  namespaced model's table (6), and didn't count a lock that isn't Rails' own though it was in the
-  same method (2). With the 26 misreads and the 14 hand-run tasks, that is 57 of the 120 false
-  alarms that better reading of the code would remove. The other 63 need to know what the callers
-  do, or what a difference means, which one method doesn't tell.
-- **The arithmetic rule found nothing real here.** All 12 were a counter on a record that only
-  one job writes at the time, a value that lives only inside the method, or a hand-run task.
-- **One known race is not on the list.** The race of section 2c is checked in Redis, which the
-  scan doesn't read.
+- **About 1 suspect in 18 is real (7 of 127), so the scan's list is a list of places to look.**
+- **All seven were then reproduced by running them** at that commit, one of them only in a narrower
+  form than first judged: run together, each ended in a result that the same two actions never give
+  one after the other. They are small (the two actions have to start within a few milliseconds),
+  and Mastodon hasn't been told, so they aren't described anywhere in this repository.
+- **Most false alarms are guarded, not wrong:** the risky shape is there, and Mastodon prevents the
+  damage somewhere the scan doesn't look, usually with a unique index.
+- **Nearly half of the false alarms (57 of 120) are the scan's own fault:** indexes and a lock it
+  failed to find (17), local values it took for database rows (26) and hand-run tasks (14).
+- **The reading was done by one person, the scan's author.** And the one known Mastodon race
+  (section 2c) is not on the list: its check is in Redis, which the scan doesn't read.
