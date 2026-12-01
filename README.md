@@ -232,8 +232,9 @@ It's ordinary Ruby and Rails, with nothing done to the database's internals:
 2. **Small, targeted pauses.** Starting together isn't always enough. Dead Heat first watches a
    one-at-a-time run and finds each read that is followed by a write to the same table ("read the
    stock, then save the stock"). The first try has no pauses. Later tries widen that gap in different
-   ways: a request waits after its read, or starts a little later, as the second click of a double
-   click does. The pauses come from a seed, so a run can be repeated (`DEADHEAT_SEED=…`).
+   ways: every request waits after its read, one starts a little later (as the second click of a
+   double click does), or small random pauses are added. The pauses come from a seed, so a run can be
+   repeated (`DEADHEAT_SEED=…`).
 3. **Comparing with one at a time.** From the same starting data it runs the requests one after
    another in every order, then together. If the together result matches none of them (rows, replies,
    errors, emails sent, jobs queued, outside HTTP calls through WebMock), it's a race. New ids,
