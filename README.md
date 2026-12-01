@@ -286,6 +286,25 @@ The sweep was run on all of Lobsters, using only its own request specs:
 - **"Real" is one person's reading of Lobsters' code.** Lobsters hasn't been asked. Races that are
   still in today's code aren't described in this repository.
 
+### The scan on a real app
+
+The scan was run on Mastodon as it was in February 2026. It lists 127 suspects, and each one was read
+by hand:
+
+| Verdict | Suspects |
+| --- | --- |
+| **Real race** | **7** |
+| The shape is there, but something else prevents the damage (a unique index, a lock) | 48 |
+| Harmless: the result is the same either way | 32 |
+| The scan misread the code | 26 |
+| In a command-line task an administrator starts by hand | 14 |
+
+- **All seven were then reproduced by running them,** one of them only in a narrower form than first
+  judged. Mastodon hasn't been told, so they aren't described in this repository.
+- **About 1 suspect in 18 is real,** so the scan's list is a list of places to look, not a list of bugs.
+- **The reading was done by one person, the scan's author**
+  ([the numbers](bench/results.md#6-the-scan-on-a-real-app-mastodons-127-suspects-read-one-by-one)).
+
 ### Compared with the tools Rails developers already use
 
 **Corner Store** ([`demo/`](demo)) is a small Rails 8 store built for this comparison, with ten races
@@ -309,8 +328,7 @@ so read this as a demonstration of what each kind of tool can see, not as an ind
   an event. The same request sent twice only crosses a limit when the test starts right below it ("the
   last seat"). With 100 seats to spare, those three need a race test.
 - **The scan's 10 of 10 is the weakest number here.** The same person wrote the planted races and the
-  scan's rules. The fairer test is a real app: of the 127 suspects the scan lists in Mastodon, 7 are real
-  ([the numbers](bench/results.md#6-the-scan-on-a-real-app-mastodons-127-suspects-read-one-by-one)).
+  scan's rules. The fairer test is the real app [above](#the-scan-on-a-real-app): 7 real of 127 listed.
 - **On SQLite the sweep finds 8, and that's correct.** Rails 8 lets one SQLite write run at a time, so
   two of the races can't happen there.
 
