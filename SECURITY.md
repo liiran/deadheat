@@ -11,7 +11,7 @@ it is the fastest way to a fix.
 
 ## What to expect from Dead Heat
 
-The [Safety section of the README](README.md#safety) says exactly what Dead Heat does to your app.
+[docs/safety.md](docs/safety.md) says exactly what Dead Heat does to your app.
 In short:
 
 - It runs only in the test environment, against a database that is clearly a test database, and
